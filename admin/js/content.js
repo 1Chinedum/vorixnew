@@ -81,28 +81,10 @@ async function pageEditor(root, idParam) {
   });
 }
 
-/* ---------------- Settings ---------------- */
-const SETTINGS = [
-  ["Store", [["store_name", "Store name"], ["contact_email", "Contact email", "email"], ["phone", "Phone number (shown on the website)"], ["whatsapp_number", "WhatsApp number for orders", "text", "International format, digits only, e.g. 2347076316859"]]],
-  ["Social media", [["instagram_url", "Instagram profile URL", "url"], ["tiktok_url", "TikTok profile URL", "url"], ["facebook_url", "Facebook page URL", "url"]]],
-  ["Sales & delivery", [["discount_percent", "Store-wide sale (% off every product without its own discount)", "number", "0 ends the sale."], ["delivery_fee", "Delivery fee (₦)", "number", "Leave empty to show “To be confirmed”."], ["low_stock_threshold", "Low-stock warning at (units)", "number"]]]
-];
+/* ---------------- Settings: change password only ---------------- */
 Pages.settings = async function (root) {
-  root.innerHTML = loadingHTML;
-  const { data } = await run(sb.from("store_settings").select("key,value")); const v = {}; data.forEach(r => v[r.key] = r.value == null ? "" : r.value);
-  const user = (await sb.auth.getUser()).data.user;
-  root.innerHTML = `<div class="head"><div><h1>Settings</h1><p>Store information used across the storefront.</p></div><button class="btn" id="save">Save settings</button></div>
-  ${SETTINGS.map(([t, fs]) => `<div class="card"><h2 style="margin-bottom:.8rem">${t}</h2><div class="grid2">${fs.map(([k, l, ty, h]) => `<div class="f"><label>${esc(l)}</label><input type="${ty === "number" ? "number" : ty || "text"}" ${ty === "number" ? 'min="0" step="1"' : ""} data-k="${k}" value="${esc(v[k] || "")}">${h ? `<p class="hint">${esc(h)}</p>` : ""}</div>`).join("")}</div></div>`).join("")}
-  <div class="card"><h2 style="margin-bottom:.3rem">Your account</h2><p class="hint" style="margin-bottom:.8rem">Signed in as ${esc(user.email)}</p><div class="grid2"><div class="f"><label>New password</label><input type="password" id="np" autocomplete="new-password" minlength="10"></div><div class="f"><label>Confirm new password</label><input type="password" id="np2" autocomplete="new-password"></div></div><button class="btn ghost" id="chg">Change password</button></div>`;
-  $("#save", root).onclick = ev => busy(ev.target, async () => {
-    const rows = $$("[data-k]", root).map(i => ({ key: i.dataset.k, value: i.value.trim() }));
-    const g = k => rows.find(r => r.key === k).value;
-    if (g("whatsapp_number") && !/^\d{10,15}$/.test(g("whatsapp_number"))) throw new Error("WhatsApp number must be 10–15 digits, no + or spaces.");
-    if (g("contact_email") && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g("contact_email"))) throw new Error("The contact email address doesn’t look right.");
-    for (const k of ["instagram_url", "tiktok_url", "facebook_url"]) if (g(k) && !/^https:\/\//i.test(g(k))) throw new Error("Social links must start with https://");
-    if (g("discount_percent") !== "" && !(Number(g("discount_percent")) >= 0 && Number(g("discount_percent")) < 100)) throw new Error("The sale percentage must be between 0 and 99.");
-    await run(sb.from("store_settings").upsert(rows, { onConflict: "key" })); ok("Settings saved");
-  });
+  root.innerHTML = `<div class="head"><div><h1>Change password</h1></div></div>
+  <div class="card"><div class="grid2"><div class="f"><label>New password</label><input type="password" id="np" autocomplete="new-password" minlength="10"></div><div class="f"><label>Confirm new password</label><input type="password" id="np2" autocomplete="new-password"></div></div><button class="btn" id="chg">Change password</button></div>`;
   $("#chg", root).onclick = ev => busy(ev.target, async () => {
     const a = $("#np", root).value, b = $("#np2", root).value;
     if (a.length < 10) throw new Error("Use at least 10 characters."); if (a !== b) throw new Error("The two passwords do not match.");

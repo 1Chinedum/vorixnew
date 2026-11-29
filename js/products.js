@@ -5,13 +5,13 @@
           All prices below are the official VORIX prices (confirmed Nov 2026).
    colours: C(name, swatch, mainImage, backgroundColour, [extraImages])
    sizes: ["S", "M", "L"] shows size buttons. [] hides them. */
-const WHATSAPP_NUMBER = "2347076316859";
+let WHATSAPP_NUMBER = "2347076316859";
 
 /* SALE: this percentage is taken off EVERY product price automatically.
    The "price" written on each product below stays the regular (official) price. The site shows the reduced price
    tagged "-20%" with the regular price struck through underneath, and the bag, checkout and WhatsApp message
    all use the reduced price. Set to 0 to end the sale (prices go back to normal everywhere). */
-const DISCOUNT_PERCENT = 20;
+let DISCOUNT_PERCENT = 20;
 
 /* Social media profile links (homepage "Follow VORIX" section).
    >>> REPLACE each address below with the official VORIX profile link, e.g. "https://www.instagram.com/yourhandle".
@@ -23,7 +23,7 @@ const SOCIAL_LINKS = {
 };
 /* Delivery fee used in the shopping bag and at checkout.
    null = show "To be confirmed". Set a number (for example 3000) to add it to the order total. */
-const DELIVERY_FEE = null;
+let DELIVERY_FEE = null;
 
 const P = "assets/images/products/";
 const AVAIL = "Available to order on WhatsApp";

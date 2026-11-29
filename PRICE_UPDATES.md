@@ -31,3 +31,5 @@ To end the sale set `DISCOUNT_PERCENT = 0`; to change it, change the number (for
 Notes
 - The earlier price-list image showed Crop Top ₦65,000. VORIX then confirmed the Racer Crop Top is ₦40,000, so ₦40,000 is used.
 - Joggers (₦45,000) are now on the website as product 7. The price list also shows a Jersey at ₦80,000, which has no matching product yet.
+
+Note: once Supabase is connected, prices are edited in /admin/ > Products. The prices in `js/products.js` are then only the offline fallback.

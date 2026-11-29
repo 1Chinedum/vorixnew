@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>VORIX Admin | Sign in</title>
+<link rel="icon" href="../assets/icons/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css"></head>
+<body><main class="login"><form class="card" id="f" novalidate>
+  <div class="brand"><span>VORIX</span></div><p style="text-align:center;color:var(--stone);margin-bottom:1.4rem">Store administration</p>
+  <div class="msg err" id="err" hidden role="alert"></div><div class="msg info" id="info" hidden></div>
+  <div class="f"><label for="em">Email</label><input id="em" type="email" autocomplete="username" required></div>
+  <div class="f"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+  <button class="btn" id="go" style="width:100%;justify-content:center">Sign in</button>
+  <p class="hint" style="text-align:center;margin-top:1rem">Authorised administrators only. Accounts are created by the store owner, never by public sign-up.</p>
+</form></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../js/supabase-config.js"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), err=$("err"), show=(m)=>{err.textContent=m;err.hidden=!m};
+  if(!SUPABASE_URL||!SUPABASE_ANON_KEY){ show("Supabase is not configured yet. Fill in SUPABASE_URL and SUPABASE_ANON_KEY in js/supabase-config.js."); $("go").disabled=true; return; }
+  const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  const q=new URLSearchParams(location.search);
+  if(q.get("reason")==="unauthorized") show("This account is not an authorised administrator.");
+  if(q.get("reason")==="expired") {$("info").textContent="Your session ended. Please sign in again.";$("info").hidden=false;}
+  sb.auth.getSession().then(async({data})=>{ if(data.session && await isAdmin(data.session.user.id)) location.replace("index.html"); });
+  async function isAdmin(id){ const {data}=await sb.from("admin_profiles").select("user_id").eq("user_id",id).maybeSingle(); return !!data; }
+  $("f").addEventListener("submit",async e=>{
+    e.preventDefault(); show("");
+    const email=$("em").value.trim(), password=$("pw").value;
+    if(!email||!password) return show("Enter your email and password.");
+    $("go").disabled=true; $("go").textContent="Signing in…";
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error){ show("Incorrect email or password."); }
+    else if(!(await isAdmin(data.user.id))){ await sb.auth.signOut(); show("This account is not an authorised administrator."); }
+    else { location.replace("index.html"); return; }
+    $("go").disabled=false; $("go").textContent="Sign in";
+  });
+})();
+</script></body></html>

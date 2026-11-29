@@ -113,6 +113,16 @@ onStoreReady(() => {
     lines.push("", "Additional Notes: " + (v.notes || "None"), "", "Please assist me with this order.");
     return lines.join("\n");
   }
+  /* Saves the order in Supabase (public create_order function; prices are recomputed there). Only when the shop is running from the database. Failure never affects WhatsApp. */
+  function recordOrder(v) {
+    try {
+      if (window.CATALOGUE_SOURCE !== "supabase" || typeof SUPABASE_URL !== "string" || !SUPABASE_URL) return;
+      const body = { p_customer: v, p_items: items().map(i => ({ product_id: i.p.id, colour: i.c.name, size: i.size || "", quantity: i.qty })) };
+      fetch(SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/create_order", { method: "POST", keepalive: true,
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY }, body: JSON.stringify(body) })
+        .then(r => { if (!r.ok) console.warn("VORIX: order was not saved to the dashboard (" + r.status + ")"); }).catch(() => {});
+    } catch (e) {}
+  }
   form.addEventListener("submit", e => {
     e.preventDefault();
     let firstBad = null;
@@ -124,6 +134,7 @@ onStoreReady(() => {
     }
     const v = { name: f("f-name").value.trim(), phone: f("f-phone").value.trim(), email: f("f-email").value.trim(),
       state: f("f-state").value, city: f("f-city").value.trim(), address: f("f-address").value.trim(), notes: f("f-notes").value.trim() };
+    recordOrder(v);                                                           // saves the order for the owner's dashboard (never blocks WhatsApp)
     const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildMessage(v));
     const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
     document.body.appendChild(a); a.click(); a.remove();

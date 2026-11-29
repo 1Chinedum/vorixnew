@@ -187,9 +187,10 @@ onStoreReady(() => {
     const used = new Set();
     colBox.innerHTML = tiles.map(t => {
       const cover = t.items.find(p => !used.has(mainImg(p))) || t.items[0]; used.add(mainImg(cover));
+      const own = window.CATEGORY_META && window.CATEGORY_META[t.name] && window.CATEGORY_META[t.name].image;      // category photo uploaded in /admin/
       return `
       <a class="tile reveal" href="collections.html?category=${encodeURIComponent(t.name)}">
-        ${pimg(mainImg(cover), t.name, cover.colours[0].bg)}
+        ${own ? pimg(own, t.name, "") : pimg(mainImg(cover), t.name, cover.colours[0].bg)}
         <span class="tile-text"><strong>${t.name}</strong><small>${t.items.length} ${t.items.length === 1 ? "design" : "designs"}</small></span>
       </a>`; }).join("");
     $("#home-featured").innerHTML = products.filter(p => p.featured).slice(0, 8).map(cardHTML).join("");

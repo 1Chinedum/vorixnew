@@ -41,3 +41,44 @@ Every "Order Now" button opens `order.html?product=ID&colour=NAME&size=SIZE&qty=
 - After sending, the checkout page offers "remove these items from my bag". Items are never removed automatically, because the order isn't confirmed until the customer presses Send in WhatsApp.
 - Delivery fee: set `DELIVERY_FEE` in `js/products.js` (for example `3000`). Leave it `null` to show "To be confirmed".
 - Note: if you open the files straight from a folder, some browsers (for example Firefox) store data separately for each file, which can empty the bag when changing pages. Chrome and Edge work, and any normal web hosting works in every browser.
+
+---
+
+# Admin dashboard (Supabase)
+
+The storefront keeps working exactly as before. Connecting Supabase adds a private owner dashboard at **/admin/** and makes products, homepage text/photos, pages, prices and settings editable without touching code.
+
+## What you need
+A Supabase project (free tier is fine). No `npm install` and no build step: serve the folder with any static host or locally with `python -m http.server 5500`, then open `http://localhost:5500/` (storefront) and `http://localhost:5500/admin/` (dashboard). The dashboard needs a web server (not `file://`) and internet access for the Supabase library.
+
+## One-time setup (about 10 minutes)
+1. **Create the database.** Supabase dashboard > SQL Editor > paste and run `supabase/setup.sql` (tables, Row Level Security, storage buckets `product-images` and `site-media`, order function, default content). It is safe to run again. The same SQL is split into `supabase/migrations/` for the Supabase CLI.
+2. **Add your keys.** Project Settings > API: copy the *Project URL* and the *anon / publishable* key into `js/supabase-config.js`. **Never** use the `service_role` / secret key anywhere in this project.
+3. **Create the administrator.** Authentication > Users > *Add user* > enter the owner's email and password, tick *Auto Confirm User*. Then in the SQL Editor run: `select public.make_admin('owner@example.com');` (use that email). Only accounts passed to `make_admin` can use the dashboard; every table is protected by Row Level Security, so a signed-up stranger sees nothing.
+4. **Turn off public sign-ups.** Authentication > Sign In / Providers > disable "Allow new users to sign up" (and keep email confirmations as you prefer). The storefront never needs customer accounts.
+5. **Copy your 8 existing products into the database (optional but recommended).** SQL Editor > run `supabase/seed_existing_products.sql`. It uses a starting stock of **10 per product, which is only a placeholder**: set the real quantity in Products. While the database has no published products, the website keeps showing `js/products.js`.
+6. Open `/admin/`, sign in, and open Settings to review the store details.
+
+## Changing the administrator password
+- In the dashboard: **Settings > Your account > Change password** (minimum 10 characters), or
+- Supabase dashboard > Authentication > Users > the user > *Send password recovery* / *Update user*.
+
+## What each section does
+| Section | Notes |
+|---|---|
+| Overview | Counts, paid revenue, recent orders/products and low stock, all read live from the database. Revenue only counts orders you marked **paid**. |
+| Products | Create/edit/delete, publish/unpublish, price + discounted price, stock, category, colours (with swatches), sizes, multiple images with a primary image, per-colour images, featured / new-arrival flags. Deleting a product also deletes its stored images. |
+| Categories | Name, description, image, visibility, display order, assign products. Hidden categories hide their products from the storefront. |
+| Media | Upload banners/promos/content images into folders, copy URL, replace (same URL), delete. Images are resized to max 1600 px and converted to WebP in the browser. |
+| Homepage | Hero, announcement bar, scrolling banner, section headings, brand story, closing banner, featured products. A section switched off shows its original wording. |
+| Pages | Rich-text pages. `about` and `contact` appear as an extra section under the designed pages; other pages open at `page.html?slug=…` and can be linked in the footer. |
+| Orders | The storefront checkout still opens WhatsApp; it now also saves the order (prices are recomputed by the database). Update status (pending, processing, shipped, completed, cancelled), payment status (manual), internal notes. |
+| Customers | Created from orders (the storefront has no customer accounts): profile and order history. |
+| Settings | Store name, email, phone, WhatsApp number, social links, store-wide sale %, delivery fee, low-stock level. |
+
+## Notes and limits
+- **No payment gateway is connected.** Orders start as `unpaid`; you set `paid` yourself after confirming payment. Nothing is simulated.
+- Stock is **not** reduced automatically when an order arrives (orders are confirmed over WhatsApp). Update stock in Products.
+- The dashboard page files are static and public, but they contain no data. Access is enforced by Supabase Auth + Row Level Security (see `supabase/migrations/20261129000200_rls_and_storage.sql`). Admin pages send `noindex`.
+- Order recording is a public database function with input validation but no rate limiting; consider Supabase's bot protection (CAPTCHA) or an edge function if you see spam.
+- Environment variables: none. The only configuration is `js/supabase-config.js` (public URL + anon key).

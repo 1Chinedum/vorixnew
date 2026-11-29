@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>VORIX Admin</title>
+<link rel="icon" href="../assets/icons/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css"></head>
+<body>
+<div class="app" id="app" hidden>
+  <aside class="side" id="side">
+    <div class="brand"><span>VORIX</span></div>
+    <nav id="nav"></nav><div class="sp"></div>
+    <a class="nav" href="../index.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="lbl">View storefront</span></a>
+    <a class="nav" href="#" id="logout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span class="lbl">Sign out</span></a>
+  </aside>
+  <div class="main">
+    <header class="top"><button class="icon-btn" id="tog" aria-label="Toggle sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h2 id="ttl">Dashboard</h2><span class="who" id="who"></span></header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+<div id="boot" class="loading" style="padding-top:20vh"><span class="spin"></span> Loading…</div>
+<div id="toasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../js/supabase-config.js"></script>
+<script src="../js/sanitize.js"></script>
+<script src="js/core.js"></script>
+<script src="js/products.js"></script>
+<script src="js/content.js"></script>
+<script src="js/sales.js"></script>
+<script src="js/app.js"></script>
+</body></html>

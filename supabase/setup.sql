@@ -236,7 +236,7 @@ grant execute on function public.create_order(jsonb, jsonb) to anon, authenticat
 insert into public.store_settings(key, value) values
   ('store_name','VORIX'), ('contact_email',''), ('phone','07076316859'), ('whatsapp_number','2347076316859'),
   ('instagram_url','https://www.instagram.com/'), ('tiktok_url','https://www.tiktok.com/'), ('facebook_url','https://www.facebook.com/'),
-  ('discount_percent','20'), ('delivery_fee',''), ('low_stock_threshold','5')
+  ('discount_percent','0'), ('delivery_fee',''), ('low_stock_threshold','5')
 on conflict (key) do nothing;
 
 insert into public.homepage_sections(key, title, content, is_published, display_order) values

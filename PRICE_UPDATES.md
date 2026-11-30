@@ -1,7 +1,7 @@
 # VORIX price record
 
 ## 20% SALE (active)
-`DISCOUNT_PERCENT = 20` at the top of `js/products.js` takes 20% off every product automatically. The prices in the table below are the REGULAR prices (shown struck through). Customers see and pay the reduced price:
+`DISCOUNT_PERCENT = 0` at the top of `js/products.js` takes 20% off every product automatically. The prices in the table below are the REGULAR prices (shown struck through). Customers see and pay the reduced price:
 
 | Product | Regular (struck through) | Sale price |
 |---|---|---|

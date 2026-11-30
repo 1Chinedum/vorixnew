@@ -11,7 +11,7 @@ let WHATSAPP_NUMBER = "2347076316859";
    The "price" written on each product below stays the regular (official) price. The site shows the reduced price
    tagged "-20%" with the regular price struck through underneath, and the bag, checkout and WhatsApp message
    all use the reduced price. Set to 0 to end the sale (prices go back to normal everywhere). */
-let DISCOUNT_PERCENT = 20;
+let DISCOUNT_PERCENT = 0;
 
 /* Social media profile links (homepage "Follow VORIX" section).
    >>> REPLACE each address below with the official VORIX profile link, e.g. "https://www.instagram.com/yourhandle".

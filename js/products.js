@@ -5,7 +5,7 @@
           All prices below are the official VORIX prices (confirmed Nov 2026).
    colours: C(name, swatch, mainImage, backgroundColour, [extraImages])
    sizes: ["S", "M", "L"] shows size buttons. [] hides them. */
-let WHATSAPP_NUMBER = "2347076316859";
+let WHATSAPP_NUMBER = "2348085328076";
 
 /* SALE: this percentage is taken off EVERY product price automatically.
    The "price" written on each product below stays the regular (official) price. The site shows the reduced price

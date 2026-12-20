@@ -1,6 +1,6 @@
 -- Default storefront content (identical to the text already on the website) so nothing changes until the owner edits it.
 insert into public.store_settings(key, value) values
-  ('store_name','VORIX'), ('contact_email',''), ('phone','07076316859'), ('whatsapp_number','2347076316859'),
+  ('store_name','VORIX'), ('contact_email',''), ('phone','+234 808 532 8076'), ('whatsapp_number','2348085328076'),
   ('instagram_url','https://www.instagram.com/'), ('tiktok_url','https://www.tiktok.com/'), ('facebook_url','https://www.facebook.com/'),
   ('discount_percent','20'), ('delivery_fee',''), ('low_stock_threshold','5')
 on conflict (key) do nothing;

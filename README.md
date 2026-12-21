@@ -23,7 +23,7 @@ To change a price or description later, just edit that product's line.
 The `price` on each product is its regular official price (see PRICE_UPDATES.md). A site-wide sale is set by `DISCOUNT_PERCENT` at the top of the file (currently 0, no sale): the reduced price is shown tagged "-20%" with the regular price struck through, and the bag, checkout and WhatsApp message use the reduced price. Set it to 0 to end the sale. To change a price, edit that one number: it updates everywhere automatically.
 
 ## Change WhatsApp details
-In `js/products.js` change `WHATSAPP_NUMBER` (international format, no +, e.g. `2347076316859`). Also edit the visible number `07076316859` in `contact.html` (the `tel:` link and text) and in the footer of each HTML page.
+In `js/products.js` change `WHATSAPP_NUMBER` (international format, no +, e.g. `2348085328076`). Also edit the visible number `08085328076` in `contact.html` (the `tel:` link and text) and in the footer of each HTML page.
 
 ## Product photo slider (autoplay)
 In the full-screen product view the photos change automatically every 3 seconds with a fade. The interval is `AUTOPLAY_MS` (3000) near the top of the product-view code in `js/collections.js`. Autoplay pauses while the pointer is over the photo (desktop), while a finger is on it (mobile), and when the tab is hidden. It stops when the view closes, never runs for single-photo products, and is switched off for visitors who prefer reduced motion. Arrows, dots, colour swatches, keyboard arrows and swipes all work and restart the 3-second countdown.

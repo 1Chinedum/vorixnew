@@ -81,10 +81,27 @@ async function pageEditor(root, idParam) {
   });
 }
 
-/* ---------------- Settings: change password only ---------------- */
+/* ---------------- Settings: store phone / WhatsApp number + change password ---------------- */
 Pages.settings = async function (root) {
-  root.innerHTML = `<div class="head"><div><h1>Change password</h1></div></div>
-  <div class="card"><div class="grid2"><div class="f"><label>New password</label><input type="password" id="np" autocomplete="new-password" minlength="10"></div><div class="f"><label>Confirm new password</label><input type="password" id="np2" autocomplete="new-password"></div></div><button class="btn" id="chg">Change password</button></div>`;
+  const { data: rows } = await run(sb.from("store_settings").select("key,value").in("key", ["phone", "whatsapp_number"]));
+  const cur = {}; (rows || []).forEach(r => cur[r.key] = r.value || "");
+  root.innerHTML = `<div class="head"><div><h1>Settings</h1></div></div>
+  <div class="card"><h2 style="margin-bottom:.6rem">Store phone &amp; WhatsApp number</h2>
+    <div class="f"><label for="wa">Phone / WhatsApp number</label><input type="text" id="wa" inputmode="tel" value="${esc(cur.phone || cur.whatsapp_number || "")}" placeholder="+234 808 532 8076">
+    <p class="hint">Customers who check out are sent to this number on WhatsApp, and it is shown on the contact page and footer. Use the international format, e.g. +234 808 532 8076.</p></div>
+    <button class="btn" id="savewa">Save number</button></div>
+  <div class="card"><h2 style="margin-bottom:.6rem">Change password</h2><div class="grid2"><div class="f"><label>New password</label><input type="password" id="np" autocomplete="new-password" minlength="10"></div><div class="f"><label>Confirm new password</label><input type="password" id="np2" autocomplete="new-password"></div></div><button class="btn" id="chg">Change password</button></div>`;
+  $("#savewa", root).onclick = ev => busy(ev.target, async () => {
+    const shown = $("#wa", root).value.trim();
+    let digits = shown.replace(/\D/g, "");
+    if (/^0\d{10}$/.test(digits)) digits = "234" + digits.slice(1);          // 0808 532 8076 -> 2348085328076
+    if (!/^[1-9]\d{9,14}$/.test(digits)) throw new Error("Enter a valid number in international format, e.g. +234 808 532 8076.");
+    const now = new Date().toISOString();
+    await run(sb.from("store_settings").upsert([
+      { key: "phone", value: /^0\d{10}$/.test(shown.replace(/\D/g, "")) ? "+" + digits.replace(/^(\d{3})(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4") : shown, updated_at: now },
+      { key: "whatsapp_number", value: digits, updated_at: now }], { onConflict: "key" }));
+    ok("Number saved. The website now uses it.");
+  });
   $("#chg", root).onclick = ev => busy(ev.target, async () => {
     const a = $("#np", root).value, b = $("#np2", root).value;
     if (a.length < 10) throw new Error("Use at least 10 characters."); if (a !== b) throw new Error("The two passwords do not match.");

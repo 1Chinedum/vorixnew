@@ -84,7 +84,7 @@ onStoreReady(() => {
   const digits = s => s.replace(/[\s\-().]/g, "");
   const rules = {
     "f-name": v => v.length < 2 ? "Please enter your full name." : "",
-    "f-phone": v => !/^\+?\d{10,15}$/.test(digits(v)) ? "Please enter a valid phone number (for example 0707 631 6859)." : "",
+    "f-phone": v => !/^\+?\d{10,15}$/.test(digits(v)) ? "Please enter a valid phone number (for example +234 808 532 8076)." : "",
     "f-email": v => v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "That email address doesn’t look right. Check it or leave it blank." : "",
     "f-state": v => !v ? "Please select your state." : "",
     "f-city": v => v.length < 2 ? "Please enter your city." : "",
